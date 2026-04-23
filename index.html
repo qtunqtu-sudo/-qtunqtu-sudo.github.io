@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>مطعم DINEZ - أطباق بحرية فاخرة</title>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #1e2a3e;
+        }
+
+        /* تنسيق عام */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* الهيدر */
+        .header {
+            background: linear-gradient(135deg, #0a2b3e, #0f4c5f);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            letter-spacing: 1px;
+        }
+        .logo span {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .nav-buttons button {
+            background: #ffc107;
+            border: none;
+            padding: 10px 18px;
+            margin: 5px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #1e2a3e;
+        }
+        .nav-buttons button:hover {
+            background: white;
+            transform: scale(1.02);
+        }
+
+        /* صف الأطباق */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        .dish-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .dish-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.15);
+        }
+        .dish-img {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-color: #e9ecef;
+        }
+        .dish-info {
+            padding: 20px;
+        }
+        .dish-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .dish-desc {
+            color: #6c757d;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+        .dish-price {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #0f4c5f;
+        }
+        .order-btn {
+            background: #0f4c5f;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 40px;
+            margin-top: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        /* سلة الطلبات وأقسام لوحة التحكم */
+        .panel {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .panel h2 {
+            border-right: 5px solid #ffc107;
+            padding-right: 15px;
+            margin-bottom: 20px;
+        }
+        .order-list, .admin-dishes-list {
+            list-style: none;
+        }
+        .order-item, .admin-dish-item {
+            background: #f1f3f5;
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #ffc107;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .edit-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        .admin-form input, .admin-form textarea {
+            width: 100%;
+            margin: 8px 0;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 30px;
+        }
+        .flex-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .cart-counter {
+            background: #ffc107;
+            color: #1e2a3e;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .status-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 30px;
+            margin: 10px 0;
+        }
+        @media (max-width: 700px) {
+            .header-content { flex-direction: column; gap: 15px; }
+        }
+        .tab-active {
+            background: white !important;
+            color: #0f4c5f !important;
+        }
+        .section {
+            display: none;
+        }
+        .active-section {
+            display: block;
+        }
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #0a2b3e;
+            color: #bbb;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <h1>DINEZ <span>🍣 سمك وبحر</span></h1>
+                <p>أشهى الأطباق البحرية الطازجة</p>
+            </div>
+            <div class="nav-buttons">
+                <button id="showMenuBtn" class="tab-btn active-tab">📋 القائمة والطلب</button>
+                <button id="showAdminBtn" class="tab-btn">⚙️ لوحة التحكم (إدارة البيانات)</button>
+                <button id="showOrdersBtn" class="tab-btn">🛒 طلباتي</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- قسم عرض المنيو والطلب -->
+        <div id="menuSection" class="section active-section">
+            <h2>🍽️ قائمة الأطباق البحرية</h2>
+            <div id="dishesContainer" class="menu-grid"></div>
+        </div>
+
+        <!-- قسم لوحة التحكم (إدارة كاملة) -->
+        <div id="adminSection" class="section">
+            <div class="panel">
+                <h2><i class="fas fa-edit"></i> التحكم بالبيانات (إضافة / تعديل / حذف أطباق)</h2>
+                <div class="admin-form">
+                    <h3>إضافة طبق جديد</h3>
+                    <input type="text" id="newDishName" placeholder="اسم الطبق (مثال: سمك مشوي)">
+                    <textarea id="newDishDesc" placeholder="وصف الطبق..."></textarea>
+                    <input type="number" id="newDishPrice" placeholder="السعر (ليرة/دولار)">
+                    <input type="text" id="newDishImage" placeholder="رابط صورة (اختياري, استخدم رابط صور من الإنترنت)">
+                    <button id="addDishBtn">➕ إضافة طبق</button>
+                </div>
+                <hr style="margin: 25px 0;">
+                <h3>📋 الأطباق الحالية (تعديل/حذف)</h3>
+                <div id="adminDishesList"></div>
+            </div>
+        </div>
+
+        <!-- قسم طلبات الزبون -->
+        <div id="ordersSection" class="section">
+            <div class="panel">
+                <h2><i class="fas fa-shopping-cart"></i> سلة الطلبات الحالية</h2>
+                <div id="cartItemsList"></div>
+                <div id="cartTotal" style="font-size: 1.5rem; margin-top: 20px;"></div>
+                <button id="submitOrderBtn" style="background: #28a745; color: white; padding: 12px 25px; font-size: 1.2rem;">✅ تأكيد الطلب وإرساله</button>
+                <div id="orderStatusMsg"></div>
+                <hr style="margin: 30px 0;">
+                <h3>📜 جميع الطلبات السابقة (الزبائن)</h3>
+                <div id="allOrdersHistory"></div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p>مطعم DINEZ - أطيب المأكولات البحرية | يمكنك التحكم بكل البيانات من لوحة التحكم</p>
+    </footer>
+
+    <script>
+        // ------------------- البيانات الأساسية (ستُحفظ في localStorage) -------------------
+        let menuItems = [];     // الأطباق
+        let orders = [];        // الطلبات { id, customerName?, items, total, date, status }
+        let currentCart = [];   // { dishId, name, price, quantity }
+
+        // بيانات افتراضية لبداية جذابة (سمك)
+        const defaultDishes = [
+            { id: "d1", name: "سمك مشوي بالليمون", description: "سمك طازج مشوي مع صلصة الليمون والأعشاب", price: 25, image: "https://images.unsplash.com/photo-1518133835878-5a93cc3f89e5?w=400&h=250&fit=crop" },
+            { id: "d2", name: "جمبري مقرمش", description: "جمبري كبير مقلي مع صوص الثوم", price: 32, image: "https://images.unsplash.com/photo-1565680018434-b513d5e5c47b?w=400&h=250&fit=crop" },
+            { id: "d3", name: "كاليماري", description: "حلقات كاليماري مقلية بصوص التارتار", price: 18, image: "https://images.unsplash.com/photo-1599487488170-d5ec68cacc8f?w=400&h=250&fit=crop" },
+            { id: "d4", name: "طاجن سمك بالخضار", description: "طاجن سمك في الفرن مع خضار موسمية", price: 28, image: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=400&h=250&fit=crop" }
+        ];
+
+        // تحميل البيانات من localStorage
+        function loadData() {
+            const storedMenu = localStorage.getItem("dinez_menu");
+            if(storedMenu) {
+                menuItems = JSON.parse(storedMenu);
+            } else {
+                menuItems = defaultDishes;
+                saveMenu();
+            }
+
+            const storedOrders = localStorage.getItem("dinez_orders");
+            if(storedOrders) {
+                orders = JSON.parse(storedOrders);
+            } else {
+                orders = [];
+            }
+
+            const storedCart = localStorage.getItem("dinez_cart");
+            if(storedCart) {
+                currentCart = JSON.parse(storedCart);
+            } else {
+                currentCart = [];
+            }
+        }
+
+        function saveMenu() {
+            localStorage.setItem("dinez_menu", JSON.stringify(menuItems));
+        }
+        function saveOrders() {
+            localStorage.setItem("dinez_orders", JSON.stringify(orders));
+        }
+        function saveCart() {
+            localStorage.setItem("dinez_cart", JSON.stringify(currentCart));
+        }
+
+        // عرض الأطباق في المنيو الرئيسي (مع زر إضافة للسلة)
+        function renderMenu() {
+            const container = document.getElementById("dishesContainer");
+            if(!container) return;
+            if(menuItems.length === 0) {
+                container.innerHTML = "<p style='text-align:center;'>لا توجد أطباق حالياً، أضف أطباقاً من لوحة التحكم.</p>";
+                return;
+            }
+            container.innerHTML = menuItems.map(dish => `
+                <div class="dish-card">
+                    <div class="dish-img" style="background-image: url('${dish.image || 'https://via.placeholder.com/400x200?text=Seafood+Dish'}');"></div>
+                    <div class="dish-info">
+                        <div class="dish-name">${escapeHtml(dish.name)}</div>
+                        <div class="dish-desc">${escapeHtml(dish.description || 'وصف لذيذ')}</div>
+                        <div class="dish-price">$${dish.price}</div>
+                        <button class="order-btn" data-id="${dish.id}" data-name="${escapeHtml(dish.name)}" data-price="${dish.price}">➕ أضف إلى السلة</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // إضافة أحداث الأزرار
+            document.querySelectorAll('.order-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = btn.getAttribute('data-id');
+                    const name = btn.getAttribute('data-name');
+                    const price = parseFloat(btn.getAttribute('data-price'));
+                    addToCart(id, name, price);
+                });
+            });
+        }
+
+        function addToCart(id, name, price) {
+            const existing = currentCart.find(item => item.dishId === id);
+            if(existing) {
+                existing.quantity += 1;
+            } else {
+                currentCart.push({ dishId: id, name: name, price: price, quantity: 1 });
+            }
+            saveCart();
+            showStatusMsg("تم إضافة الطبق إلى السلة!", "success");
+            renderCartView();
+        }
+
+        // عرض السلة وتحديثها
+        function renderCartView() {
+            const cartContainer = document.getElementById("cartItemsList");
+            const totalSpan = document.getElementById("cartTotal");
+            if(!cartContainer) return;
+
+            if(currentCart.length === 0) {
+                cartContainer.innerHTML = "<p>السلة فارغة، أضف بعض الأطباق الشهية.</p>";
+                if(totalSpan) totalSpan.innerHTML = "الإجمالي: 0 $";
+                return;
+            }
+
+            let total = 0;
+            cartContainer.innerHTML = currentCart.map((item, idx) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                return `
+                    <div class="order-item">
+                        <div><strong>${escapeHtml(item.name)}</strong> - $${item.price} × ${item.quantity} = $${itemTotal}</div>
+                        <div class="flex-btns">
+                            <button class="inc-qty" data-idx="${idx}">+</button>
+                            <button class="dec-qty" data-idx="${idx}">-</button>
+                            <button class="remove-item" data-idx="${idx}">🗑️ حذف</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if(totalSpan) totalSpan.innerHTML = `الإجمالي الكلي: $${total}`;
+            
+            // أحداث الزيادة والنقصان
+            document.querySelectorAll('.inc-qty').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let idx = parseInt(btn.getAttribute('data-idx'));
+                    currentCart[idx].quantity += 1;
+                    saveCart();
+                    renderCartView();
+                });
+            });
+            document.querySelectorAll('.dec-qty').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let idx = parseInt(btn.getAttribute('data-idx'));
+                    if(currentCart[idx].quantity > 1) {
+                        currentCart[idx].quantity -= 1;
+                    } else {
+                        currentCart.splice(idx, 1);
+                    }
+                    saveCart();
+                    renderCartView();
+                });
+            });
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let idx = parseInt(btn.getAttribute('data-idx'));
+                    currentCart.splice(idx, 1);
+                    saveCart();
+                    renderCartView();
+                });
+            });
+        }
+
+        function submitOrder() {
+            if(currentCart.length === 0) {
+                showStatusMsg("السلة فارغة، لا يمكن تقديم طلب.", "error");
+                return;
+            }
+            let totalAmount = currentCart.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+            const newOrder = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                items: JSON.parse(JSON.stringify(currentCart)),
+                total: totalAmount,
+                status: "جديد"
+            };
+            orders.unshift(newOrder);
+            saveOrders();
+            // إفراغ السلة
+            currentCart = [];
+            saveCart();
+            renderCartView();
+            renderOrdersHistory();
+            showStatusMsg("تم إرسال طلبك بنجاح! شكراً لثقتكم بمطعم DINEZ", "success");
+        }
+
+        function renderOrdersHistory() {
+            const historyDiv = document.getElementById("allOrdersHistory");
+            if(!historyDiv) return;
+            if(orders.length === 0) {
+                historyDiv.innerHTML = "<p>لا توجد طلبات سابقة.</p>";
+                return;
+            }
+            historyDiv.innerHTML = orders.map(order => `
+                <div class="order-item" style="flex-direction:column; align-items:flex-start;">
+                    <div><strong>طلب #${order.id}</strong> - تاريخ: ${order.date} - المجموع: $${order.total}</div>
+                    <ul style="margin-right:20px;">
+                        ${order.items.map(it => `<li>${it.name} × ${it.quantity} = $${it.price * it.quantity}</li>`).join('')}
+                    </ul>
+                    <div>الحالة: 🟢 ${order.status}</div>
+                </div>
+            `).join('');
+        }
+
+        // لوحة تحكم كاملة (عرض الأطباق مع تعديل وحذف)
+        function renderAdminDishes() {
+            const adminContainer = document.getElementById("adminDishesList");
+            if(!adminContainer) return;
+            if(menuItems.length === 0) {
+                adminContainer.innerHTML = "<p>لا توجد أطباق، قم بإضافة طبق جديد.</p>";
+                return;
+            }
+            adminContainer.innerHTML = menuItems.map(dish => `
+                <div class="admin-dish-item" data-id="${dish.id}">
+                    <div style="flex:3;">
+                        <strong>${escapeHtml(dish.name)}</strong> - ${escapeHtml(dish.description || '')} - $${dish.price}
+                    </div>
+                    <div class="flex-btns">
+                        <button class="edit-dish-btn" data-id="${dish.id}">✏️ تعديل</button>
+                        <button class="delete-dish-btn" data-id="${dish.id}">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('');
+            // حذف طبق
+            document.querySelectorAll('.delete-dish-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let id = btn.getAttribute('data-id');
+                    if(confirm("هل أنت متأكد من حذف هذا الطبق؟")) {
+                        menuItems = menuItems.filter(d => d.id !== id);
+                        saveMenu();
+                        renderMenu();
+                        renderAdminDishes();
+                        showStatusMsg("تم حذف الطبق", "success");
+                    }
+                });
+            });
+            // تعديل طبق (نافذة بسيطة)
+            document.querySelectorAll('.edit-dish-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let id = btn.getAttribute('data-id');
+                    let dish = menuItems.find(d => d.id === id);
+                    if(dish) {
+                        let newName = prompt("تعديل اسم الطبق:", dish.name);
+                        if(newName && newName.trim()) dish.name = newName.trim();
+                        let newDesc = prompt("تعديل الوصف:", dish.description);
+                        if(newDesc !== null) dish.description = newDesc;
+                        let newPrice = prompt("تعديل السعر:", dish.price);
+                        if(newPrice !== null && !isNaN(parseFloat(newPrice))) dish.price = parseFloat(newPrice);
+                        let newImg = prompt("رابط الصورة (اتركه فارغاً لاستخدام الافتراضي):", dish.image);
+                        if(newImg !== null) dish.image = newImg;
+                        saveMenu();
+                        renderMenu();
+                        renderAdminDishes();
+                        showStatusMsg("تم تعديل الطبق بنجاح", "success");
+                    }
+                });
+            });
+        }
+
+        // إضافة طبق جديد
+        function addNewDish() {
+            let name = document.getElementById("newDishName").value.trim();
+            let desc = document.getElementById("newDishDesc").value.trim();
+            let price = parseFloat(document.getElementById("newDishPrice").value);
+            let image = document.getElementById("newDishImage").value.trim();
+            if(!name || isNaN(price) || price <=0) {
+                showStatusMsg("يرجى إدخال اسم صحيح وسعر أكبر من 0", "error");
+                return;
+            }
+            const newId = "d" + Date.now();
+            let newDish = {
+                id: newId,
+                name: name,
+                description: desc || "طبق بحري مميز",
+                price: price,
+                image: image || "https://images.unsplash.com/photo-1585041500433-3075b7418f84?w=400&h=250&fit=crop"
+            };
+            menuItems.push(newDish);
+            saveMenu();
+            renderMenu();
+            renderAdminDishes();
+            document.getElementById("newDishName").value = "";
+            document.getElementById("newDishDesc").value = "";
+            document.getElementById("newDishPrice").value = "";
+            document.getElementById("newDishImage").value = "";
+            showStatusMsg("تم إضافة الطبق بنجاح!", "success");
+        }
+
+        function showStatusMsg(msg, type) {
+            let statusDiv = document.getElementById("orderStatusMsg");
+            if(statusDiv) {
+                statusDiv.innerHTML = `<div class="status-msg" style="background:${type==='success'?'#d4edda':'#f8d7da'}; color:${type==='success'?'#155724':'#721c24'}">${msg}</div>`;
+                setTimeout(() => { if(statusDiv) statusDiv.innerHTML = ""; }, 3000);
+            } else {
+                alert(msg);
+            }
+        }
+
+        function escapeHtml(str) {
+            if(!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if(m === '&') return '&amp;';
+                if(m === '<') return '&lt;';
+                if(m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+
+        // التنقل بين الأقسام
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active-section'));
+            document.getElementById(sectionId).classList.add('active-section');
+            if(sectionId === 'adminSection') {
+                renderAdminDishes();
+            } else if(sectionId === 'ordersSection') {
+                renderCartView();
+                renderOrdersHistory();
+            } else if(sectionId === 'menuSection') {
+                renderMenu();
+            }
+        }
+
+        // تهيئة الأحداث
+        function init() {
+            loadData();
+            renderMenu();
+            renderCartView();
+            renderOrdersHistory();
+            renderAdminDishes();
+
+            document.getElementById("showMenuBtn").addEventListener("click", () => switchSection("menuSection"));
+            document.getElementById("showAdminBtn").addEventListener("click", () => switchSection("adminSection"));
+            document.getElementById("showOrdersBtn").addEventListener("click", () => switchSection("ordersSection"));
+            document.getElementById("addDishBtn").addEventListener("click", addNewDish);
+            document.getElementById("submitOrderBtn").addEventListener("click", submitOrder);
+        }
+
+        init();
+    </script>
+</body>
+</html>
